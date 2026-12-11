@@ -11,6 +11,7 @@ import pytest
 from aiohttp.resolver import ThreadedResolver
 from homeassistant import bootstrap, loader
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.translation import async_get_translations
 
@@ -140,6 +141,29 @@ async def test_weather_lifecycle(hass, source):
     assert coordinator._unsub_track_home is None
     assert entry.state.value == "not_loaded"
     assert hass.states.get(entity_id).state == "unavailable"
+
+
+async def test_cleanup_old_device(hass):
+    """The 1.x ghost device is removed on setup; the real device stays."""
+    flow = await hass.config_entries.flow.async_init(
+        "meteoam", context={"source": "user"}
+    )
+    flow = await hass.config_entries.flow.async_configure(
+        flow["flow_id"],
+        {"name": "Rome", "latitude": 41.9, "longitude": 12.5},
+    )
+    entry = flow["result"]
+    await hass.async_block_till_done()
+    registry = dr.async_get(hass)
+    ghost = registry.async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("meteoam",)}, name="Forecast"
+    )
+
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    devices = dr.async_entries_for_config_entry(registry, entry.entry_id)
+    assert registry.async_get(ghost.id) is None
+    assert len(devices) == 1
 
 
 @pytest.mark.parametrize(

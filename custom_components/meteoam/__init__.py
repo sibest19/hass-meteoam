@@ -6,11 +6,13 @@ import logging
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 
 from .const import (
     CONF_TRACK_HOME,
     DEFAULT_HOME_LATITUDE,
     DEFAULT_HOME_LONGITUDE,
+    DOMAIN,
 )
 from .coordinator import MeteoAMConfigEntry, MeteoAMDataUpdateCoordinator
 
@@ -49,6 +51,8 @@ async def async_setup_entry(
 
     await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
 
+    cleanup_old_device(hass, config_entry.entry_id)
+
     return True
 
 
@@ -57,3 +61,12 @@ async def async_unload_entry(
 ) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(config_entry, PLATFORMS)
+
+
+def cleanup_old_device(hass: HomeAssistant, entry_id: str) -> None:
+    """Cleanup device without proper device identifier."""
+    device_reg = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(device_reg, entry_id):
+        if device.identifiers == {(DOMAIN,)}:
+            _LOGGER.debug("Removing improper device %s", device.name)
+            device_reg.async_remove_device(device.id)
