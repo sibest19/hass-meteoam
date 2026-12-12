@@ -2,18 +2,25 @@
 # API drift watchdog: detects when the undocumented MeteoAM API changes shape
 # in a way that would break custom_components/meteoam/coordinator.py parsing.
 #
-# Engine: uses the repo default (GitHub Copilot). To use Claude or Codex instead,
-# add e.g. `engine: claude` and provide the matching secret (ANTHROPIC_API_KEY).
+# Engine: Copilot CLI with OpenRouter as the model provider (see engine below).
 on:
   schedule: daily # fuzzy daily schedule (scattered execution time)
   workflow_dispatch: # allow manual runs
+
+engine:
+  id: copilot
+  # Bring your own key: inference goes to OpenRouter instead of Copilot
+  # organization billing, which rejects this repository's GITHUB_TOKEN.
+  model: z-ai/glm-5.4
+  env:
+    COPILOT_PROVIDER_BASE_URL: https://openrouter.ai/api/v1
+    COPILOT_PROVIDER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
 
 # Read-only against the repo. Issue creation is handled by the safe-outputs job
 # below with its own scoped permissions.
 permissions:
   contents: read
   issues: read
-  copilot-requests: write # authenticates the default Copilot engine (no secret needed)
 
 # The agent must reach the live MeteoAM API in addition to the defaults.
 network:
