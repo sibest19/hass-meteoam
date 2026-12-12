@@ -51,7 +51,7 @@ async def async_setup_entry(
 
     await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
 
-    await cleanup_old_device(hass)
+    cleanup_old_device(hass, config_entry.entry_id)
 
     return True
 
@@ -63,10 +63,10 @@ async def async_unload_entry(
     return await hass.config_entries.async_unload_platforms(config_entry, PLATFORMS)
 
 
-async def cleanup_old_device(hass: HomeAssistant) -> None:
+def cleanup_old_device(hass: HomeAssistant, entry_id: str) -> None:
     """Cleanup device without proper device identifier."""
     device_reg = dr.async_get(hass)
-    device = device_reg.async_get_device(identifiers={(DOMAIN,)})  # type: ignore[arg-type]
-    if device:
-        _LOGGER.debug("Removing improper device %s", device.name)
-        device_reg.async_remove_device(device.id)
+    for device in dr.async_entries_for_config_entry(device_reg, entry_id):
+        if device.identifiers == {(DOMAIN,)}:
+            _LOGGER.debug("Removing improper device %s", device.name)
+            device_reg.async_remove_device(device.id)
