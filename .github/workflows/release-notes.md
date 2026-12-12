@@ -19,11 +19,19 @@ on:
         required: true
         type: string
 
+engine:
+  id: copilot
+  # Bring your own key: inference goes to OpenRouter instead of Copilot
+  # organization billing, which rejects this repository's GITHUB_TOKEN.
+  model: z-ai/glm-5.4
+  env:
+    COPILOT_PROVIDER_BASE_URL: https://openrouter.ai/api/v1
+    COPILOT_PROVIDER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+
 permissions:
   contents: read
   pull-requests: read
   issues: read
-  copilot-requests: write # authenticates the default Copilot engine (no secret needed)
 
 tools:
   github:
