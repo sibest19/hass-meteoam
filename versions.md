@@ -1,20 +1,20 @@
 ## Version Adoption
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-28_
 
 
 > Data reflects installations reporting to Home Assistant analytics.
 
 | Version | Users | Adoption |
 |---------|-------|----------|
-| **2.3.1** ⭐ | 107 | 67.72% |
-| 2.3.0 | 8 | 5.06% |
-| 2.2.0 | 1 | 0.63% |
-| 2.0.3 | 7 | 4.43% |
-| 1.0.3 | 23 | 14.56% |
-| 1.0.2 | 3 | 1.90% |
-| 1.0.0 | 9 | 5.70% |
+| **2.3.1** ⭐ | 108 | 68.79% |
+| 2.3.0 | 6 | 3.82% |
+| 2.2.0 | 1 | 0.64% |
+| 2.0.3 | 7 | 4.46% |
+| 1.0.3 | 23 | 14.65% |
+| 1.0.2 | 3 | 1.91% |
+| 1.0.0 | 9 | 5.73% |
 
-**Total reporting installations:** 158
-**Latest version adoption:** 67.72%
-**Outdated installations:** 32.28%
+**Total reporting installations:** 157
+**Latest version adoption:** 68.79%
+**Outdated installations:** 31.21%
