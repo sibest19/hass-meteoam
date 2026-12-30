@@ -1,6 +1,6 @@
 ## Version Adoption
 
-_Last updated: 2026-12-29_
+_Last updated: 2026-12-30_
 
 
 > Data reflects installations reporting to Home Assistant analytics.
